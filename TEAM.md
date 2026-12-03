@@ -4,7 +4,7 @@
 
 - **Tên nhóm** (TenNhom, không dấu, không khoảng trắng): HuongVeMienNam
 - **Tên hiển thị:** Hướng Về Miền Nam
-- **Lớp:**  Track3-l3A
+- **Lớp:**  Track3-L3A
 - **Repo của bàn:** https://github.com/hoquoctoan1/K5-L34-Track3-Day19-HoQuocToan-2A202603668-Synthetic-Dataset-Lab
 - **Thẻ sự cố đã bốc (S1–S8):** 
 
@@ -39,9 +39,8 @@ Họ tên đầy đủ và MSSV của mọi thành viên; bàn 3 người thì �
 | STT | Họ và tên | MSSV | Vai | Trưởng nhóm |
 |---|---|---|---|---|
 | 1 | Hồ Quốc Toản | 2A202603668 | Xây và chạy khuôn kiểm tra (verifier) |  |
-| 2 | Danh |  | Kết nối LLM, sinh và lưu dữ liệu |  |
+| 2 | Nguyễn Thành Danh | 2A202603493 | Kết nối LLM, sinh và lưu dữ liệu |  |
 | 3 | Thành |  | Bỏ trùng, thống kê, hoàn thiện dataset và README |  |
-| 4 |  |  |  |  |
 
 Ghi members trong `submission/submission.json` theo dạng `"HoVaTen-MSSV"`, khớp bảng trên.
 
@@ -90,3 +89,47 @@ File:
 
 # Một điều còn chưa chắc:
  Model đúng 100% câu đã trả lời, nên mình chưa chắc task có đủ khó để dữ liệu có cả đúng lẫn sai hay không.
+
+## NguyenThanhDanh-2A202603493
+
+### Phần việc phụ trách
+
+Vai: kết nối LLM, sinh và lưu dữ liệu thô (`raw.jsonl`). Triển khai bộ sinh đề phương trình bậc hai, gọi model qua OpenRouter, phân tích JSON nghiêm ngặt và ghi lại toàn bộ kết quả gốc (kể cả lỗi) để bàn giao cho Toản lọc và Thành thống kê.
+
+File:
+
+- `solution/prompt.md`
+- `solution/model.py`
+- `solution/run.py`
+- `solution/requirements.txt`, `solution/.env.example`
+- `solution/data/raw.jsonl`
+- `solution/reports/run-config.json`, `solution/reports/run-002-config.json`, `solution/reports/run-003-config.json`
+- `team-plan/DATA-CONTRACT.md` (cập nhật bổ sung trường `question`, `reasoning_effort`, `difficulty` và mã lỗi thực tế)
+
+### Đóng góp cụ thể
+
+- Kết nối OpenRouter bằng model miễn phí `liquid/lfm-3-1.7b:free` trong `model.py` (`generate(...)`), đọc khóa từ `.env` (không đưa khóa thật vào repo), xử lý lỗi kết nối/rate limit (`ModelError`) và hỗ trợ cấu hình `reasoning_effort`.
+- Viết `prompt.md` (`v2`) ép model xuất đúng một đối tượng JSON theo `team-plan/DATA-CONTRACT.md` và giữ nguyên bộ hệ số `(a, b, c)` của đề bài.
+- Xây dựng bộ chạy `run.py`:
+  - Sinh phương trình bậc hai không trùng `(a, b, c)` theo `seed` cố định, chia đều 3 loại nghiệm (`hai_nghiem`, `nghiem_kep`, `vo_nghiem`) với 2 mức `normal` và `hard`.
+  - Hiển thị câu hỏi (`question`) ra console và lưu vào từng bản ghi trong `raw.jsonl`.
+  - Phân tích JSON nghiêm ngặt (`parse_strict_json`): từ chối khóa trùng (`duplicate_key`), `NaN`/`Infinity`, Markdown/văn bản thừa, không tự sửa câu trả lời của model.
+  - Hỗ trợ `--resume`, `--min-scored`, `--reverify`, và cooldown khi gặp HTTP 429; ghi đầy đủ mọi lượt chạy (`PASS` / `FAIL` / `ERROR`) cùng `run-config`.
+- Chạy sinh dữ liệu thật qua 3 đợt (`run-001`, `run-002`, `run-003`) thu được tổng cộng 91 lượt (`50 PASS`, `0 FAIL`, `41 ERROR`) và đồng bộ `team-plan/DATA-CONTRACT.md` với nhóm.
+
+### Bằng chứng
+
+- Commit: `92ab96b` (`done nguyenthanhdanh`), `67dcfe1` (`Merge pull request #1 from hoquoctoan1/nguyenthanhdanh`).
+- Các lần chạy thật (`model: liquid/lfm-3-1.7b:free`, `prompt_version: v2`):
+  - `run-001` (`solution/reports/run-config.json`, `difficulty: normal`, `seed: 42`): 56 lượt = 36 PASS (`hai_nghiem`: 10, `nghiem_kep`: 13, `vo_nghiem`: 13) + 0 FAIL + 20 ERROR (dừng sớm do chạm giới hạn `free-models-per-day`).
+  - `run-002` (`solution/reports/run-002-config.json`, `difficulty: hard`, `seed: 101`, `max_tokens: 4096`): 25 lượt = 14 PASS + 0 FAIL + 11 ERROR (9 lượt `finish_reason=length` trên nghiệm vô tỉ, 2 lượt HTTP 429).
+  - `run-003` (`solution/reports/run-003-config.json`, `difficulty: hard`, `target_type: hai_nghiem`, `reasoning_effort: low`, `max_tokens: 2048`): 10 lượt = 0 PASS + 0 FAIL + 10 ERROR (9 lượt `finish_reason=length`, 1 lượt HTTP 429).
+- Tổng hợp `solution/data/raw.jsonl` (91 lượt) khớp 91/91 với kết quả kiểm tra độc lập của Toản trong `solution/data/filter-summary.json` (`total=91, pass=50, fail=0, error=41`).
+
+### Exit ticket
+
+# Một điều học được:
+ Với model có bước suy luận như `liquid/lfm-3-1.7b:free`, nếu `max_tokens` quá nhỏ hoặc bài toán có nghiệm vô tỉ khiến chuỗi suy luận kéo dài, model sẽ cạn token trước khi kịp xuất JSON (`content: null`, `finish_reason=length`). Tách riêng `ERROR` khỏi `FAIL` và lưu đủ log gốc giúp không đổ oan cho verifier hay bịa số liệu.
+
+# Một điều còn chưa chắc:
+ Làm thế nào để cân chỉnh độ khó hoặc cấu hình reasoning của model 1.7B miễn phí sao cho vừa trả ra được JSON hoàn chỉnh, vừa có cả mẫu `PASS` lẫn mẫu `FAIL` thật thay vì rơi vào `finish_reason=length` (`ERROR`) hoặc `PASS` toàn bộ khi hoàn tất phản hồi.
