@@ -118,7 +118,7 @@ File:
 - Lần chạy (trong `solution`): `python dataset.py --overwrite` rồi `python summarize.py` → `reports/summary.json`: `total=91, pass=50, fail=0, error=41, accepted=50, duplicate_pass=0, pass_rate=1.0, keep_rate=0.5495`; accepted theo loại `hai_nghiem=10, nghiem_kep=20, vo_nghiem=20`. `_invariants_ok=true`, `_matches_filter_summary=true`.
 - Test: `python -m pytest -v` trong `solution` → 73 passed (33 verifier + 29 bộ lọc + 11 dataset/thống kê).
 - Công cụ: có dùng AI coding assistant (Claude Code) hỗ trợ, số liệu và quy tắc đã kiểm lại, tính lại được bằng lệnh trên.
-- Commit: (cập nhật sau khi push)
+- Commit (nhánh `buixuanthanh`): `89a85d0` (dataset.py, summarize.py, tests/test_dataset.py, accepted/rejected.jsonl, summary.json, README.md, mục TEAM.md của Thành); `f7c9033` (merge `main` vào `buixuanthanh`).
 
 ### Exit ticket
 
