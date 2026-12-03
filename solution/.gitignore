@@ -1,0 +1,7 @@
+# khóa API thật — không bao giờ commit
+.env
+
+# rác Python
+__pycache__/
+*.pyc
+.pytest_cache/

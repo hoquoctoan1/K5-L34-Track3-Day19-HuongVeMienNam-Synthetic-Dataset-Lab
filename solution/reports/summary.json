@@ -1,0 +1,50 @@
+{
+  "total": 91,
+  "pass": 50,
+  "fail": 0,
+  "error": 41,
+  "accepted": 50,
+  "duplicate_pass": 0,
+  "anomalies_pass_no_coeff": 0,
+  "pass_rate_on_graded": 1.0,
+  "final_keep_rate": 0.5495,
+  "fail_reasons": {},
+  "error_reasons": {
+    "no_response": 41
+  },
+  "error_detail_categories": {
+    "het_max_tokens": 24,
+    "http_429": 17
+  },
+  "accepted_by_solution_type": {
+    "hai_nghiem": 10,
+    "nghiem_kep": 20,
+    "vo_nghiem": 20
+  },
+  "attempts_by_run": {
+    "run-001": 56,
+    "run-002": 25,
+    "run-003": 10
+  },
+  "accepted_by_run": {
+    "run-001": 36,
+    "run-002": 14
+  },
+  "verifier_version": [
+    "v1"
+  ],
+  "source_files": {
+    "PASS": "data\\valid.jsonl",
+    "FAIL": "data\\invalid.jsonl",
+    "ERROR": "data\\errors.jsonl"
+  },
+  "_invariants": {
+    "total = pass + fail + error": true,
+    "pass = accepted + duplicate_pass + anomalies": true,
+    "len(rejected) == fail": true,
+    "sum(accepted_by_type) == accepted": true,
+    "attempt_id khong trung giua cac file": true
+  },
+  "_invariants_ok": true,
+  "_matches_filter_summary": true
+}
