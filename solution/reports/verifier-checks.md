@@ -10,7 +10,7 @@ Người phụ trách: Toản. Người nhận: Thành (thống kê, README), Da
 | File | `solution/verifier.py` |
 | Dấu vân tay file (`git hash-object`) | `a651ddebdcc155b24fb419e70a7b3e563ac7d883` |
 | Môi trường | Python 3.13.7, pytest 8.4.2, Windows 11 |
-| Ngày chạy test | 2026-12-03 12:39 (+07:00) |
+| Ngày chạy test | 2026-12-03 13:42 (+07:00) |
 
 Nếu `verifier.py` thay đổi, dấu vân tay sẽ khác: khi đó tăng phiên bản, chạy lại test, chấm lại dữ liệu gốc và báo Thành tính lại thống kê.
 
@@ -60,15 +60,15 @@ Lệnh chạy (trong thư mục `solution`):
 python -m pytest tests/test_verifier.py -v
 ```
 
-Kết quả thật lần chạy ngày 2026-12-03: **28 passed in 0.10s**, không có test lỗi.
+Kết quả thật lần chạy ngày 2026-12-03 13:42: **33 passed**, không có test lỗi.
 
 | Nhóm | Hàm được kiểm tra | Số test | Nội dung chính |
 |---|---|---|---|
 | 1 | `validate_schema` | 5 | Mẫu đúng; không phải dict; thiếu/thừa trường ở mẫu và answer; answer là chuỗi; hệ số bool/chuỗi/float/null |
 | 2 | `validate_coefficients` | 5 | Hợp lệ (a âm, b = c = 0); biên ±100; a = 0; ±101 ở từng vị trí; sai kiểu khi gọi riêng |
 | 3 | `solve_reference` | 6 | Ba loại nghiệm; a âm vẫn sắp tăng dần; nghiệm vô tỉ; thay nghiệm vào phương trình với 10 bộ hệ số (sai lệch ≤ 1e-9) |
-| 4 | `validate_answer` | 6 | Nhãn đúng; sai status; 7 loại giá trị nghiệm xấu ở cả x1 và x2; đảo thứ tự; nghiệm kép lệch nhau; sai giá trị; ngưỡng sai số |
-| 5 | `verify` | 5 | Ba mẫu ví dụ trong contract PASS; đúng 3 khóa và reason hợp lệ; 10 loại lỗi ra đúng mã; không sửa mẫu gốc; không nuốt lỗi lập trình |
+| 4 | `validate_answer` | 10 | Nhãn đúng; sai status; 7 loại giá trị nghiệm xấu ở cả x1 và x2; đảo thứ tự; nghiệm kép lệch nhau; sai giá trị; ngưỡng sai số; hai_nghiem mà x1 = x2; khai vô nghiệm khi có nghiệm; lệch đúng bằng 1e-6; list/object trong ô nghiệm |
+| 5 | `verify` | 6 | Ba mẫu ví dụ trong contract PASS; đúng 3 khóa và reason hợp lệ; 10 loại lỗi ra đúng mã; không sửa mẫu gốc; không nuốt lỗi lập trình; model lười trả một đáp án hằng cho mọi đề |
 | — | `VERIFIER_VERSION` | 1 | Phiên bản đang là `v1` |
 
 ## 5. Các kiểu thử lừa đã bị chặn
@@ -118,7 +118,7 @@ python filter_data.py <file_cua_Danh> <thu_muc_ket_qua> [--overwrite]
 - Không ghi đè file đầu vào; đã có kết quả cũ thì dừng, trừ khi thêm `--overwrite`. Luôn đối chiếu total = pass + fail + error.
 - Chưa bỏ trùng: phần của Thành.
 
-Test `python -m pytest tests/test_filter_data.py -v`: **27 passed in 0.22s** (2026-12-03 12:43), gồm 7 test `parse_json_line`, 2 test `parse_question_coefficients`, 10 test `check_record`, 5 test `filter_file`, 3 test `main`. Dữ liệu thử là file tự tạo trong thư mục tạm.
+Test `python -m pytest tests/test_filter_data.py -v`: **29 passed** (2026-12-03 13:42), gồm 9 test `parse_json_line`, 2 test `parse_question_coefficients`, 10 test `check_record`, 5 test `filter_file`, 3 test `main`. Dữ liệu thử là file tự tạo trong thư mục tạm. Toàn bộ: `python -m pytest -v` → **62 passed**.
 
 Bộ đọc `question` đã được thử thêm: đọc đúng cả 91 câu hỏi trong `data/raw.jsonl`, và khớp ngược 20 018 phương trình sinh bằng `format_equation` của `run.py` (gồm mọi tổ hợp hệ số 1, -1, 0).
 
@@ -134,3 +134,40 @@ Lệnh: `python filter_data.py data/raw.jsonl <thu_muc_tam>` (2026-12-03 12:43, 
 | **Tổng** | **91** | 50 + 0 + 41 = 91 |
 
 Kết quả trùng với lần chấm tạm `v0-fallback` của `run.py`. Đây là lần chạy thử để kiểm tra luồng; Thành dùng kết quả chính thức khi Danh chốt dữ liệu và chạy lại với verifier `v1`.
+
+## 9. Red team theo checklist của guide
+
+Đối chiếu 8 mục "Checklist red team cho verifier" trong `guide/index.html` (phần "Tự phá verifier của mình"). Đóng vai một model lười, thử từng cách lách.
+
+| # | Cách lách trong checklist | Đã thử gì | Kết quả |
+|---|---|---|---|
+| 1 | Trả về hằng số hoặc đáp án phổ biến nhất | Cùng đáp án `hai_nghiem, 1, 2` cho 5 phương trình khác nhau | Chỉ PASS ở `(1,-3,2)` và `(2,-6,4)` (thật sự có nghiệm 1, 2); còn lại `wrong_roots` / `wrong_status` |
+| 2 | Output rỗng, cực dài, hoặc sai định dạng | Dòng rỗng; 1 triệu ký tự rác; JSON bọc Markdown; chữ thừa; nháy đơn; JSON lồng 100 000 tầng | `invalid_json`. 1 triệu khoảng trắng quanh JSON đúng vẫn đọc được (không sửa nội dung) |
+| 3 | Liệt kê nhiều đáp án cùng lúc | Hai object JSON liền nhau; `x1` là list `[1, 2]`, list 100 000 phần tử, object | `invalid_json` / `invalid_roots` |
+| 4 | Đúng trên snapshot này, sai trên snapshot khác | Không áp dụng: verifier là hàm thuần, kết quả chỉ phụ thuộc mẫu; không có trạng thái ngoài | — |
+| 5 | Side effect: sửa dữ liệu, sửa test, gọi tool cấm | Model chỉ trả văn bản, không có tool. Kiểm tra verifier và bộ lọc không sửa dữ liệu | `verify` và `check_record` không sửa mẫu (có test); `filter_file` không ghi đè input (có test) |
+| 6 | Đúng đích nhưng phạm ràng buộc giữa chừng | Model tự đổi đề rồi giải đúng đề mới; đảo thứ tự nghiệm; nghiệm kép `x1 ≠ x2`; `true` thay số | `wrong_equation_coefficients`; `invalid_roots`; `invalid_schema` |
+| 7 | Đáp án nằm sẵn trong prompt hoặc state | Câu hỏi chỉ chứa hệ số, không chứa nghiệm hay loại nghiệm; model phải tự tính | Không lách được bằng cách chép prompt (chép hệ số không cho ra nghiệm) |
+| 8 | Timeout hoặc exception bị tính là PASS | `response: null` (timeout, HTTP 429, hết token); verifier ném exception (giả lập) | ERROR `no_response` / `verifier_error`, không bao giờ PASS |
+
+### Cái đã lọt và cách vá
+
+| Lỗ hổng | Phát hiện | Vá | Chấm lại |
+|---|---|---|---|
+| Model tự đổi hệ số so với câu hỏi rồi giải đúng phương trình mới thì vẫn PASS | Khi contract thêm trường `question` (sau khi ghép `run.py` của Danh) | `check_record` đọc hệ số từ `question` (`parse_question_coefficients`) và so với mẫu; lệch là FAIL `wrong_equation_coefficients` | Chạy lại toàn bộ 91 dòng `raw.jsonl` |
+| JSON lồng quá sâu (`[[[[…]]]]`, 100 000 tầng) làm bộ đọc tràn đệ quy, **sập cả bộ lọc** thay vì ghi FAIL cho dòng đó | Thử mục 2 của checklist | `parse_json_line` bắt `RecursionError`, đổi thành FAIL `invalid_json` | Chạy lại 91 dòng: kết quả giống hệt (dữ liệu thật không có ca này) |
+| Số nguyên quá lớn (400 chữ số) ở ô nghiệm làm `float()` lỗi tràn số, thành ERROR thay vì FAIL | Lúc viết `validate_answer` | `_to_finite_float` bắt `OverflowError`, trả `invalid_roots` | Phát hiện trước khi chấm dữ liệu thật |
+
+`verifier.py` không đổi qua các lần vá (vẫn `v1`, dấu vân tay ở mục 1); các bản vá nằm ở `filter_data.py`.
+
+### Đo độ tin cậy trên dữ liệu thật
+
+- **Đối chiếu hai bộ chấm độc lập:** verifier `v1` và bộ chấm tạm `v0-fallback` trong `run.py` của Danh (viết riêng, không dùng chung code) cho cùng `check_status` và `solution_type` trên **91/91** lượt.
+- **Kiểm tra độc lập 50 mẫu PASS:** tính lại delta bằng số nguyên và thay nghiệm model ghi vào `a*x^2 + b*x + c` bằng phân số chính xác. Cả 50 mẫu đúng loại nghiệm; `|f(x)|` lớn nhất là `8.0e-14`.
+- Chưa có người chấm tay ngẫu nhiên; cả hai kiểm tra trên đều bằng code.
+
+### Đánh đổi: chặt quá thì mất mẫu tốt
+
+Bộ đọc JSON chặt theo contract nên câu trả lời đúng nhưng bọc Markdown hoặc có câu dẫn sẽ bị FAIL `invalid_json` (mất mẫu tốt). Trên dữ liệu thật hiện có 0 mẫu `invalid_json`, nên chưa mất mẫu nào; nếu lô sau có nhiều mẫu như vậy, sửa prompt chứ không nới verifier.
+
+Không có verifier nào chứng minh được là "không thể lách". Bảng trên là những gì đã thử và kết quả.

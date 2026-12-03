@@ -219,6 +219,30 @@ def test_answer_tolerance():
     assert reason_of(make_answer(x2=2.00001), REF_TWO) == "wrong_roots"
 
 
+def test_answer_two_roots_but_equal():
+    """Khai hai_nghiem nhưng x1 = x2 (dù delta > 0) phải là invalid_roots."""
+    assert reason_of(make_answer(x1=1.5, x2=1.5), REF_TWO) == "invalid_roots"
+
+
+def test_answer_claims_no_root_when_roots_exist():
+    """Khai vo_nghiem cho phương trình có nghiệm phải là wrong_status."""
+    assert reason_of(make_answer("vo_nghiem", None, None), REF_TWO) == "wrong_status"
+
+
+def test_answer_tolerance_boundary_inclusive():
+    """Lệch đúng bằng 1e-6 vẫn ok (ngưỡng tính cả biên); vượt một chút là wrong_roots."""
+    ref = solve_reference(1, -1, 0)  # nghiệm 0 và 1: hiệu với 0 không bị sai số làm tròn
+    assert reason_of(make_answer(x1=1e-6, x2=1), ref) == "ok"
+    assert reason_of(make_answer(x1=-1e-6, x2=1), ref) == "ok"
+    assert reason_of(make_answer(x1=1.0000001e-6, x2=1), ref) == "wrong_roots"
+
+
+def test_answer_list_or_object_as_root():
+    """Liệt kê nhiều đáp án trong một ô nghiệm (list, object) phải là invalid_roots."""
+    for bad in ([1, 2], {"x": 1}, [], list(range(100000))):
+        assert reason_of(make_answer(x1=bad), REF_TWO) == "invalid_roots"
+
+
 # ---------------------------------------------------------------------------
 # Nhóm 5: verify
 # ---------------------------------------------------------------------------
@@ -295,3 +319,16 @@ def test_verify_does_not_swallow_errors(monkeypatch):
 def test_verifier_version():
     """Phiên bản verifier là v1; đổi quy tắc chấm thì phải tăng và chấm lại dữ liệu."""
     assert verifier.VERIFIER_VERSION == "v1"
+
+
+def test_verify_constant_answer_only_fits_one_equation():
+    """Model lười trả cùng một đáp án cho mọi đề: chỉ PASS ở đúng phương trình của đáp án đó."""
+    lazy = {"status": "hai_nghiem", "x1": 1, "x2": 2}
+    results = {
+        coefs: verify({"a": coefs[0], "b": coefs[1], "c": coefs[2], "answer": dict(lazy)})["reason"]
+        for coefs in ((1, -3, 2), (2, -6, 4), (1, -5, 6), (1, -2, 1), (1, 0, 1))
+    }
+    assert results == {
+        (1, -3, 2): "ok", (2, -6, 4): "ok",  # cùng nghiệm 1, 2: đáp án thật sự đúng
+        (1, -5, 6): "wrong_roots", (1, -2, 1): "wrong_status", (1, 0, 1): "wrong_status",
+    }

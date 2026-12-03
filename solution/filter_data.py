@@ -65,6 +65,10 @@ def parse_json_line(line):
         )
     except json.JSONDecodeError as error:
         raise JsonParseError("invalid_json", str(error)) from None
+    except RecursionError:
+        # JSON lồng quá sâu (ví dụ "[[[[...]]]]") làm bộ đọc tràn đệ quy:
+        # đây là dữ liệu xấu, phải là FAIL chứ không được làm sập cả bộ lọc.
+        raise JsonParseError("invalid_json", "nested too deeply") from None
 
 
 def parse_error_reason(code):

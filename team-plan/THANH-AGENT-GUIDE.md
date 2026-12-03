@@ -191,7 +191,7 @@ Dàn ý đề xuất (năm ý bắt buộc của guide in đậm):
    4. Dataset và thống kê: lệnh của `dataset.py`, `summarize.py`.
    5. Test: `python -m pytest -v`.
 3. **Verifier kiểm gì.** Tóm tắt từ `reports/verifier-checks.md` mục 2–3: code tự tính delta bằng số nguyên và nghiệm tham chiếu; so loại nghiệm, kiểu số, thứ tự, sai số 1e-6; đọc JSON nghiêm ngặt; hệ số phải khớp câu hỏi. Bảng mã `reason`. Phiên bản `v1`.
-4. **Đã thử lừa verifier thế nào.** Tóm tắt `reports/verifier-checks.md` mục 5: các cách lừa và mã lỗi bắt được; 55 test đều đạt. Ghi rõ đây là thử bằng dữ liệu tự tạo, không tính vào dataset.
+4. **Đã thử lừa verifier thế nào.** Tóm tắt `reports/verifier-checks.md` mục 5 và mục 9: checklist red team 8 mục của guide, 3 lỗ hổng đã tìm thấy và vá, đối chiếu 91/91 với bộ chấm của Danh; 62 test đều đạt. Ghi rõ đây là thử bằng dữ liệu tự tạo, không tính vào dataset.
 5. **Số liệu.** Bảng: total, pass, fail, error, accepted, duplicate_pass; `pass_rate = pass / (pass + fail)`, `keep_rate = accepted / total` (ghi công thức và mẫu số); accepted theo `solution_type`; ERROR theo lý do (`detail`); model và cấu hình từ `reports/run-config.json`, `run-002-config.json`, `run-003-config.json`. Lưu ý các file cấu hình ghi `verifier_version: "v0-fallback"` lúc sinh; số liệu cuối chấm bằng `v1`.
 6. **Dataset.** Đường dẫn `data/accepted.jsonl` (giữ) và **vài mẫu bị loại kèm lý do** (2–3 dòng trích từ `data/rejected.jsonl`; nếu chưa có FAIL thật thì làm theo mục 0, việc 4b).
 7. **Còn thiếu gì / giới hạn.** Ít nhất:

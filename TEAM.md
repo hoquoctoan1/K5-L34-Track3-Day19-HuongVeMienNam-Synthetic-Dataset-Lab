@@ -47,7 +47,7 @@ File:
   - Đọc JSON nghiêm ngặt: từ chối JSON hỏng, khóa trùng, NaN/Infinity.
   - Đối chiếu hệ số với `question` (`wrong_equation_coefficients`).
   - Tách PASS / FAIL / ERROR, không ghi đè dữ liệu gốc.
-- Viết 55 test tự động, gồm các trường hợp thử lừa verifier: sai status, nghiệm giả, đảo thứ tự, bool thay số, NaN, số quá lớn, a = 0. Ghi kết quả vào báo cáo.
+- Viết 62 test tự động, gồm red team theo checklist 8 mục của guide: đáp án hằng, sai status, nghiệm giả, đảo thứ tự, bool thay số, NaN, số quá lớn, liệt kê nhiều đáp án, JSON lồng quá sâu, a = 0. Tìm và vá 3 lỗ hổng (model tự đổi đề, JSON lồng sâu làm sập bộ lọc, số quá lớn thành ERROR), chấm lại dữ liệu.
 - Chạy bộ lọc trên `raw.jsonl` của Danh: 91 lượt = 50 PASS + 0 FAIL + 41 ERROR.
 - Viết hướng dẫn bàn giao cho phần của Thành.
 
@@ -55,10 +55,14 @@ File:
 
 - Commit: `649c319` (verifier, bộ lọc, test, kết quả lọc), `1bd3d93` (gộp vào `main`), `c7a867a` (TEAM.md, hướng dẫn cho Thành).
 - Lần chạy: `python filter_data.py data/raw.jsonl data` trên `run-001`, `run-002`, `run-003` → `solution/data/filter-summary.json` (`total=91, pass=50, fail=0, error=41`, verifier `v1`).
-- Test: `python -m pytest -v` trong `solution` → 55 passed.
+- Test: `python -m pytest -v` trong `solution` → 62 passed.
+- Đối chiếu độc lập: verifier `v1` khớp bộ chấm tạm của Danh trên 91/91 lượt (báo cáo mục 9).
 - Báo cáo: `solution/reports/verifier-checks.md`, mục 3–8.
 
 ### Exit ticket
 
-- Một điều học được: 
-- Một điều còn chưa chắc: 
+# Một điều học được:
+ Phải tự thử lừa verifier mới thấy lỗ hổng. Mình tìm ra JSON lồng quá sâu làm sập bộ lọc, và model tự đổi đề vẫn được PASS, rồi vá và chấm lại dữ liệu.
+
+# Một điều còn chưa chắc:
+ Model đúng 100% câu đã trả lời, nên mình chưa chắc task có đủ khó để dữ liệu có cả đúng lẫn sai hay không.

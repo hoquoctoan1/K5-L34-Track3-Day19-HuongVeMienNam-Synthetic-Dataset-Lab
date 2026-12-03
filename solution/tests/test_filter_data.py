@@ -77,6 +77,22 @@ def test_parse_non_standard_constant():
         assert parse_error_code(line) == "non_standard_constant", constant
 
 
+def test_parse_multiple_answers_or_long_output():
+    """Hai object JSON liền nhau, chữ rác rất dài đều là invalid_json; khoảng trắng dài thì vẫn đọc được."""
+    assert parse_error_code('{"a":1}{"a":2}') == "invalid_json"
+    assert parse_error_code('{"a":1}\n{"a":2}') == "invalid_json"
+    assert parse_error_code("x" * 1_000_000) == "invalid_json"
+    assert parse_json_line('{"a":1}' + " " * 1_000_000) == {"a": 1}
+
+
+def test_parse_deeply_nested_is_fail_not_crash():
+    """JSON lồng quá sâu làm tràn đệ quy: phải là invalid_json (FAIL), không làm sập bộ lọc."""
+    deep = "[" * 100000 + "]" * 100000
+    assert parse_error_code(deep) == "invalid_json"
+    result = check_record({"attempt_id": "x", "question": None, "response": deep}, "raw.jsonl", 1)
+    assert (result["check_status"], result["reason"]) == ("FAIL", "invalid_json")
+
+
 def test_parse_error_is_value_error():
     """JsonParseError là lỗi dữ liệu (ValueError), để bộ lọc tách riêng khỏi lỗi chương trình."""
     assert issubclass(JsonParseError, ValueError)
