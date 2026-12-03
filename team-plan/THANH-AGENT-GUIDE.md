@@ -2,6 +2,45 @@
 
 Tài liệu bàn giao từ Toản (khuôn kiểm tra) cho agent hỗ trợ Thành. Đọc hết trước khi viết code.
 
+## 0. Việc còn thiếu để nộp bài (đọc trước tiên)
+
+Đối chiếu yêu cầu nộp trong `guide/index.html#submit`, `README.md` và `RUBRIC.md` ở gốc repo với repo tại commit `6ccf2e1` trên `main`.
+
+### Yêu cầu nộp của lab
+
+Nộp **ba thứ, kể cả những gì không chạy**. Hình thức tự do, miễn người khác mở ra và hiểu được:
+
+| Thứ cần nộp | Guide yêu cầu | Hiện trạng |
+|---|---|---|
+| Code | Environment, verifier và phần sinh dữ liệu. **Người khác chạy được.** | Đã có code của Danh (`run.py`, `model.py`, `prompt.md`, `requirements.txt`, `.env.example`) và Toản (`verifier.py`, `filter_data.py`, `tests/`). **Thiếu:** code của Thành và hướng dẫn chạy |
+| Dataset | **Những gì đã giữ, và vài mẫu bị loại kèm lý do.** | Có `data/valid.jsonl` (50 PASS, chưa bỏ trùng). **Thiếu:** `accepted.jsonl`, và **chưa có mẫu nào bị verifier loại** (`invalid.jsonl` rỗng) |
+| README một trang | **Bạn làm gì, verifier kiểm gì, số liệu, đã thử lừa verifier thế nào, còn thiếu gì.** | **Chưa có** `solution/README.md` |
+
+Rubric chấm theo quá trình, không theo cỡ dataset: (1) verifier thật sự chấm được, (2) đã tự thử lừa, (3) số liệu trung thực và người khác tính lại được, (4) task đáng làm và README nói rõ giới hạn. **Số liệu bịa bị trừ nặng. Phần không chạy nhưng được nói rõ trong README thì không bị trừ.**
+
+Hỏi đáp của guide liên quan trực tiếp:
+
+- "Model giải hết, hoặc không giải được gì?" → Đổi độ khó hoặc đổi model.
+- "Dùng AI coding assistant được không?" → Được. **Ghi một dòng trong README.**
+- "Không kịp xong thì sao?" → Nộp những gì đang có và **nói rõ tình trạng trong README**.
+- "Dataset cần bao nhiêu mẫu?" → Không có quota. Ít mà đếm đúng tốt hơn nhiều mà không kiểm được.
+
+### Danh sách việc phải hoàn thành (theo thứ tự ưu tiên)
+
+1. **`solution/README.md` (bắt buộc, quan trọng nhất).** Một trang, đủ năm ý của guide. Dàn ý ở mục 6.
+2. **`solution/dataset.py` → `data/accepted.jsonl`, `data/rejected.jsonl`** (mục 5.2–5.3).
+3. **`solution/summarize.py` → `reports/summary.json`** (mục 5.4). Số trong README phải lấy từ file này.
+4. **Mẫu bị loại kèm lý do.** Hiện model đúng 50/50 câu đã trả lời nên chưa có FAIL thật. Chọn một (hoặc cả hai), và ghi rõ lựa chọn trong README:
+   - a. Nhờ Danh chạy thêm một lô khó hơn hoặc đổi model (`run.py` có `difficulty=hard`), rồi nhờ Toản lọc lại (mục 5.5). Đây là cách guide khuyên khi "model giải hết".
+   - b. Nếu không kịp: ghi trung thực trong README rằng chưa có FAIL thật; dẫn bảng thử lừa trong `solution/reports/verifier-checks.md` (mục 5) làm bằng chứng verifier loại được mẫu sai; liệt kê vài mẫu ERROR trong `data/errors.jsonl` như mẫu bị loại vì không có phản hồi. **Không** tự tạo mẫu FAIL giả rồi trộn vào dataset hay số liệu.
+5. **Một dòng về AI coding assistant** trong README: nhóm có dùng (Toản dùng Claude Code cho verifier và bộ lọc; hỏi Danh và Thành phần của mình).
+6. **`TEAM.md` ở gốc repo còn trống:** họ tên đầy đủ và MSSV của Danh, Thành; trưởng nhóm; thẻ sự cố (lab này không có thẻ, ghi "không áp dụng" nếu nhóm đồng ý); mục cá nhân của Danh và Thành; exit ticket của từng người (mỗi người tự viết, agent không viết thay).
+7. **Rà cuối:** chạy lại toàn bộ lệnh trong README trên máy sạch hoặc thư mục mới; `python -m pytest -v` trong `solution` đều đạt; số trong README khớp `reports/summary.json`.
+
+Không bắt buộc: `solution/task.md` (kế hoạch cũ giao Toản; Danh đã có `prompt.md` mô tả nhiệm vụ cho model). Nếu bỏ, ghi một dòng trong README.
+
+Khung nộp theo đề là 12:45–13:00; nếu đã quá giờ, hỏi giảng viên trước khi nộp bổ sung.
+
 ## 1. Vai trò của Thành
 
 Luồng: Danh sinh dữ liệu → Toản kiểm tra, tách PASS / FAIL / ERROR → **Thành bỏ trùng, thống kê, hoàn thiện dataset và README**.
@@ -19,7 +58,7 @@ Thành phụ trách trong `solution/`:
 
 Đọc trước: `team-plan/DATA-CONTRACT.md` (nhất là mục 4, 5, 6), `team-plan/THANH.md`, `solution/reports/verifier-checks.md`.
 
-## 2. Hiện trạng (tại commit `1bd3d93` trên `main`)
+## 2. Hiện trạng (tại commit `6ccf2e1` trên `main`)
 
 Toản đã chạy:
 
@@ -140,26 +179,39 @@ Chọn vài mẫu PASS (mỗi loại nghiệm ít nhất một) và tự giải 
 
 ## 6. README bài nộp (`solution/README.md`)
 
-Theo `team-plan/THANH.md`, cần có:
+Guide yêu cầu **một trang**, người khác mở ra là hiểu. Viết ngắn, ưu tiên bảng và lệnh. Mọi con số lấy từ `reports/summary.json` (hoặc `data/filter-summary.json` nếu chưa có), không nhập tay.
 
-- Mục tiêu, phạm vi (nghiệm thực, hệ số nguyên [-100, 100], a ≠ 0), ví dụ cho ba loại nghiệm.
-- Cấu trúc file, cài đặt (`solution/requirements.txt`, `.env.example` của Danh).
-- Lệnh chạy theo thứ tự:
-  1. Sinh dữ liệu: `run.py` (hỏi Danh lệnh và tham số thực tế).
-  2. Kiểm tra: `python filter_data.py data/raw.jsonl data`.
-  3. Xuất dataset và thống kê: lệnh của `dataset.py`, `summarize.py`.
-  4. Test: `python -m pytest -v`.
-- Model và cấu hình: lấy từ `solution/reports/run-config.json`, `run-002-config.json`, `run-003-config.json`. Lưu ý các file này ghi `verifier_version: "v0-fallback"` lúc sinh; số liệu cuối dùng `v1`.
-- Quy tắc kiểm tra và thử lừa: dẫn tới `solution/reports/verifier-checks.md`.
-- Số liệu lấy từ `reports/summary.json`, nêu công thức và mẫu số.
-- Phân bố ba loại nghiệm, việc sinh bổ sung đã làm.
-- Giới hạn: phương trình tỉ lệ chưa bỏ trùng; tỉ lệ ERROR cao (45%, do model miễn phí hết token / bị giới hạn tần suất); chỉ kiểm tra đáp án cuối, không kiểm tra lời giải; phần chưa hoàn thành nếu có.
+Dàn ý đề xuất (năm ý bắt buộc của guide in đậm):
+
+1. **Bạn làm gì.** Task: giải phương trình bậc hai `a*x^2 + b*x + c = 0` trên tập số thực; hệ số nguyên [-100, 100], a ≠ 0; ba loại nghiệm `hai_nghiem`, `nghiem_kep`, `vo_nghiem`, mỗi loại một ví dụ. Một câu vì sao task đáng làm (đáp án kiểm được tuyệt đối bằng code).
+2. **Cách chạy** (người khác chạy được), trong thư mục `solution`:
+   1. Cài đặt: `pip install -r requirements.txt`; tạo `.env` từ `.env.example` (không đưa khóa thật vào repo).
+   2. Sinh dữ liệu: lệnh `run.py` thực tế (hỏi Danh tham số đã dùng).
+   3. Kiểm tra: `python filter_data.py data/raw.jsonl data` (thêm `--overwrite` khi chạy lại).
+   4. Dataset và thống kê: lệnh của `dataset.py`, `summarize.py`.
+   5. Test: `python -m pytest -v`.
+3. **Verifier kiểm gì.** Tóm tắt từ `reports/verifier-checks.md` mục 2–3: code tự tính delta bằng số nguyên và nghiệm tham chiếu; so loại nghiệm, kiểu số, thứ tự, sai số 1e-6; đọc JSON nghiêm ngặt; hệ số phải khớp câu hỏi. Bảng mã `reason`. Phiên bản `v1`.
+4. **Đã thử lừa verifier thế nào.** Tóm tắt `reports/verifier-checks.md` mục 5: các cách lừa và mã lỗi bắt được; 55 test đều đạt. Ghi rõ đây là thử bằng dữ liệu tự tạo, không tính vào dataset.
+5. **Số liệu.** Bảng: total, pass, fail, error, accepted, duplicate_pass; `pass_rate = pass / (pass + fail)`, `keep_rate = accepted / total` (ghi công thức và mẫu số); accepted theo `solution_type`; ERROR theo lý do (`detail`); model và cấu hình từ `reports/run-config.json`, `run-002-config.json`, `run-003-config.json`. Lưu ý các file cấu hình ghi `verifier_version: "v0-fallback"` lúc sinh; số liệu cuối chấm bằng `v1`.
+6. **Dataset.** Đường dẫn `data/accepted.jsonl` (giữ) và **vài mẫu bị loại kèm lý do** (2–3 dòng trích từ `data/rejected.jsonl`; nếu chưa có FAIL thật thì làm theo mục 0, việc 4b).
+7. **Còn thiếu gì / giới hạn.** Ít nhất:
+   - Model đúng 100% câu đã trả lời: chưa có FAIL thật, task có thể quá dễ với model này (và đã làm gì về việc đó).
+   - 41/91 lượt (45%) ERROR do model miễn phí hết `max_tokens` hoặc bị HTTP 429.
+   - Phân bố lệch: `hai_nghiem` ít hơn hai loại kia (nêu số thật).
+   - Phương trình tỉ lệ (ví dụ `(1,-3,2)` và `(2,-6,4)`) chưa coi là trùng.
+   - Chỉ kiểm tra đáp án cuối, không kiểm tra lời giải từng bước; chỉ nghiệm thực.
+   - Phần nào chưa làm hoặc chưa chạy được (ghi thật).
+8. **Một dòng về AI coding assistant** (bắt buộc theo hỏi đáp của guide).
+9. Nhóm và phân công: dẫn tới `TEAM.md` ở gốc repo.
 
 ## 7. Điều kiện hoàn thành
 
-- `accepted.jsonl`, `rejected.jsonl`, `reports/summary.json`, `README.md` có mặt và chạy lại được bằng lệnh trong README.
-- Mọi đẳng thức mục 5.4 đúng; mỗi mẫu accepted có `attempt_id` truy về raw.
-- Có test cho `build_dataset` và thống kê; chạy `python -m pytest -v` đều đạt.
+- `solution/README.md` có đủ năm ý của guide: làm gì, verifier kiểm gì, số liệu, thử lừa, còn thiếu gì; cộng cách chạy và một dòng về AI assistant.
+- `data/accepted.jsonl`, `data/rejected.jsonl`, `reports/summary.json` có mặt và tạo lại được bằng lệnh trong README.
+- Dataset có mẫu giữ lại và vài mẫu bị loại kèm lý do (hoặc README giải thích trung thực vì sao chưa có, mục 0 việc 4b).
+- Mọi đẳng thức mục 5.4 đúng; mỗi mẫu accepted có `attempt_id` truy về raw; số trong README khớp `reports/summary.json`.
+- Có test cho `build_dataset` và thống kê; `python -m pytest -v` trong `solution` đều đạt.
+- `TEAM.md` đã điền phần của Danh và Thành (mục 0 việc 6).
 - Không có dữ liệu giả trong số liệu cuối; dữ liệu thử phải tách riêng và ghi rõ.
 
 ## 8. Liên hệ khi vướng
