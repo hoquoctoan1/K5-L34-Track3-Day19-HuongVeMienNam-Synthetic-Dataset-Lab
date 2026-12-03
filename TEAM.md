@@ -6,7 +6,7 @@
 - **Tên hiển thị:** Hướng Về Miền Nam
 - **Lớp:**  Track3-L3A
 - **Repo của bàn:** https://github.com/hoquoctoan1/K5-L34-Track3-Day19-HoQuocToan-2A202603668-Synthetic-Dataset-Lab
-- **Thẻ sự cố đã bốc (S1–S8):**
+- **Thẻ sự cố đã bốc (S1–S8):** Không áp dụng (LAB 19 không có thẻ sự cố)
 
 ## Chủ đề
 
@@ -38,7 +38,7 @@ Họ tên đầy đủ và MSSV của mọi thành viên; bàn 3 người thì �
 
 | STT | Họ và tên | MSSV | Vai | Trưởng nhóm |
 |---|---|---|---|---|
-| 1 | Hồ Quốc Toản | 2A202603668 | Xây và chạy khuôn kiểm tra (verifier) |  |
+| 1 | Hồ Quốc Toản | 2A202603668 | Xây và chạy khuôn kiểm tra (verifier) | ✓ |
 | 2 | Nguyễn Thành Danh | 2A202603493 | Kết nối LLM, sinh và lưu dữ liệu |  |
 | 3 | Bùi Xuân Thành | 2A202603521 | Bỏ trùng, thống kê, hoàn thiện dataset và README |  |
 
@@ -84,11 +84,8 @@ File:
 
 ### Exit ticket
 
-# Một điều học được:
- Phải tự thử lừa verifier mới thấy lỗ hổng. Mình tìm ra JSON lồng quá sâu làm sập bộ lọc, và model tự đổi đề vẫn được PASS, rồi vá và chấm lại dữ liệu.
-
-# Một điều còn chưa chắc:
- Model đúng 100% câu đã trả lời, nên mình chưa chắc task có đủ khó để dữ liệu có cả đúng lẫn sai hay không.
+- **Một điều học được:** Phải tự thử lừa verifier mới thấy lỗ hổng. Mình tìm ra JSON lồng quá sâu làm sập bộ lọc, và model tự đổi đề vẫn được PASS, rồi vá và chấm lại dữ liệu.
+- **Một điều còn chưa chắc:** Model đúng 100% câu đã trả lời, nên mình chưa chắc task có đủ khó để dữ liệu có cả đúng lẫn sai hay không.
 
 ## NguyenThanhDanh-2A202603493
 
@@ -128,11 +125,8 @@ File:
 
 ### Exit ticket
 
-# Một điều học được:
- Với model có bước suy luận như `liquid/lfm-3-1.7b:free`, nếu `max_tokens` quá nhỏ hoặc bài toán có nghiệm vô tỉ khiến chuỗi suy luận kéo dài, model sẽ cạn token trước khi kịp xuất JSON (`content: null`, `finish_reason=length`). Tách riêng `ERROR` khỏi `FAIL` và lưu đủ log gốc giúp không đổ oan cho verifier hay bịa số liệu.
-
-# Một điều còn chưa chắc:
- Làm thế nào để cân chỉnh độ khó hoặc cấu hình reasoning của model 1.7B miễn phí sao cho vừa trả ra được JSON hoàn chỉnh, vừa có cả mẫu `PASS` lẫn mẫu `FAIL` thật thay vì rơi vào `finish_reason=length` (`ERROR`) hoặc `PASS` toàn bộ khi hoàn tất phản hồi.
+- **Một điều học được:** Với model có bước suy luận như `liquid/lfm-3-1.7b:free`, nếu `max_tokens` quá nhỏ hoặc bài toán có nghiệm vô tỉ khiến chuỗi suy luận kéo dài, model sẽ cạn token trước khi kịp xuất JSON (`content: null`, `finish_reason=length`). Tách riêng `ERROR` khỏi `FAIL` và lưu đủ log gốc giúp không đổ oan cho verifier hay bịa số liệu.
+- **Một điều còn chưa chắc:** Làm thế nào để cân chỉnh độ khó hoặc cấu hình reasoning của model 1.7B miễn phí sao cho vừa trả ra được JSON hoàn chỉnh, vừa có cả mẫu `PASS` lẫn mẫu `FAIL` thật thay vì rơi vào `finish_reason=length` (`ERROR`) hoặc `PASS` toàn bộ khi hoàn tất phản hồi.
 
 ## BuiXuanThanh-2A202603521
 
