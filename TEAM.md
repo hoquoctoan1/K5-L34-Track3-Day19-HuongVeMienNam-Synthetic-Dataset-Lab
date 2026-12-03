@@ -8,6 +8,30 @@
 - **Repo của bàn:** https://github.com/hoquoctoan1/K5-L34-Track3-Day19-HoQuocToan-2A202603668-Synthetic-Dataset-Lab
 - **Thẻ sự cố đã bốc (S1–S8):** 
 
+## Chủ đề
+
+Dataset bài toán **giải phương trình bậc hai một ẩn** `a*x^2 + b*x + c = 0`. LLM sinh đề và nhãn đáp án; code kiểm chứng độc lập (verifier) và chỉ giữ các mẫu đạt.
+
+## Scope
+
+**Trong phạm vi**
+
+- Hệ số `a`, `b`, `c` là số nguyên trong [-100, 100], `a ≠ 0`.
+- Chỉ xét nghiệm thực, ba loại: `hai_nghiem` (x1 < x2), `nghiem_kep` (x1 = x2), `vo_nghiem` (x1, x2 là null).
+- Kiểm tra đáp án cuối: loại nghiệm, giá trị nghiệm với sai số tuyệt đối tối đa 1e-6, và hệ số phải khớp đề đã hỏi.
+- Luồng: LLM sinh → lưu log gốc → kiểm tra, tách PASS / FAIL / ERROR → bỏ trùng → dataset và thống kê.
+- Mở rộng: phân nhóm theo loại nghiệm, sinh bổ sung để cân đối ba loại.
+
+**Ngoài phạm vi**
+
+- Nghiệm phức.
+- Lời giải từng bước (chỉ kiểm đáp số cuối).
+- Đề bằng lời văn.
+- Giao diện web.
+- Phương trình tỉ lệ (ví dụ `(1,-3,2)` và `(2,-6,4)`) chưa coi là trùng.
+
+Quy tắc chi tiết: `team-plan/DATA-CONTRACT.md`.
+
 ## Thành viên
 
 Họ tên đầy đủ và MSSV của mọi thành viên; bàn 3 người thì để trống dòng 4. Vai theo phân công của lab này (`team-plan/README.md`).
