@@ -6,18 +6,18 @@
 - **Tên hiển thị:** Hướng Về Miền Nam
 - **Lớp:**  Track3-l3A
 - **Repo của bàn:** https://github.com/hoquoctoan1/K5-L34-Track3-Day19-HoQuocToan-2A202603668-Synthetic-Dataset-Lab
-- **Thẻ sự cố đã bốc (S1–S8):** 
+- **Thẻ sự cố đã bốc (S1–S8):**
 
 ## Thành viên
 
 Họ tên đầy đủ và MSSV của mọi thành viên; bàn 3 người thì để trống dòng 4. Vai theo phân công của lab này (`team-plan/README.md`).
 
-| STT | Họ và tên | MSSV | Vai | Trưởng nhóm |
-|---|---|---|---|---|
-| 1 | Hồ Quốc Toản | 2A202603668 | Xây và chạy khuôn kiểm tra (verifier) |  |
-| 2 | Danh |  | Kết nối LLM, sinh và lưu dữ liệu |  |
-| 3 | Thành |  | Bỏ trùng, thống kê, hoàn thiện dataset và README |  |
-| 4 |  |  |  |  |
+| STT | Họ và tên      | MSSV        | Vai                                              | Trưởng nhóm |
+| --- | -------------- | ----------- | ------------------------------------------------ | ----------- |
+| 1   | Hồ Quốc Toản   | 2A202603668 | Xây và chạy khuôn kiểm tra (verifier)            |             |
+| 2   | Danh           |             | Kết nối LLM, sinh và lưu dữ liệu                 |             |
+| 3   | Bùi Xuân Thành | 2A202603521 | Bỏ trùng, thống kê, hoàn thiện dataset và README |             |
+| 4   |                |             |                                                  |             |
 
 Ghi members trong `submission/submission.json` theo dạng `"HoVaTen-MSSV"`, khớp bảng trên.
 
@@ -66,3 +66,37 @@ File:
 
 # Một điều còn chưa chắc:
  Model đúng 100% câu đã trả lời, nên mình chưa chắc task có đủ khó để dữ liệu có cả đúng lẫn sai hay không.
+
+## BuiXuanThanh-2A202603521
+
+### Phần việc phụ trách
+
+Vai: bỏ trùng, thống kê, hoàn thiện dataset và README. Nhận kết quả verifier `v1` của Toản, tạo dataset cuối và số liệu tính lại được.
+
+File:
+
+- `solution/dataset.py`
+- `solution/summarize.py`
+- `solution/tests/test_dataset.py`
+- `solution/data/accepted.jsonl`, `solution/data/rejected.jsonl`
+- `solution/reports/summary.json`
+- `solution/README.md`
+
+### Đóng góp cụ thể
+
+- Viết `build_dataset(records)`: bỏ trùng PASS theo khóa `(a, b, c)`, giữ mẫu đầu theo thứ tự log; tách accepted / rejected. Đọc từ ba file `v1` của Toản (`valid.jsonl` / `invalid.jsonl` / `errors.jsonl`), **không dùng** `check_status` của bộ chấm tạm `v0-fallback` trong `raw.jsonl` (theo `team-plan/THANH-AGENT-GUIDE.md` mục 3).
+- Viết `summarize.py`: tính total / PASS / FAIL / ERROR, accepted, duplicate_pass, `pass_rate = pass/(pass+fail)`, `keep_rate = accepted/total`, phân bố theo `solution_type`, ERROR theo loại, số lượt theo `run_id`. Tự kiểm 5 đẳng thức bất biến và đối chiếu `filter-summary.json`.
+- Viết 11 test cho `build_dataset` và `summarize` (bỏ trùng giữ mẫu đầu, trùng 3 lần, FAIL cùng phương trình không tính trùng, ERROR bị bỏ qua, tỉ lệ `null` khi mẫu số 0, thứ tự log). Toàn repo `python -m pytest`: 73 passed.
+- Viết README bài nộp một trang (9 mục), nêu rõ giới hạn: chưa có FAIL thật (pass rate 1.0), 45% ERROR do model free hết `max_tokens`/HTTP 429, phân bố lệch (`hai_nghiem` 10 so với 20), phương trình tỉ lệ chưa bỏ trùng.
+
+### Bằng chứng
+
+- Lần chạy (trong `solution`): `python dataset.py --overwrite` rồi `python summarize.py` → `reports/summary.json`: `total=91, pass=50, fail=0, error=41, accepted=50, duplicate_pass=0, pass_rate=1.0, keep_rate=0.5495`; accepted theo loại `hai_nghiem=10, nghiem_kep=20, vo_nghiem=20`. `_invariants_ok=true`, `_matches_filter_summary=true`.
+- Test: `python -m pytest -v` trong `solution` → 73 passed (33 verifier + 29 bộ lọc + 11 dataset/thống kê).
+- Công cụ: có dùng AI coding assistant (Claude Code) hỗ trợ, số liệu và quy tắc đã kiểm lại, tính lại được bằng lệnh trên.
+- Commit: (cập nhật sau khi push)
+
+### Exit ticket
+
+- Một điều học được: 
+- Một điều còn chưa chắc:
